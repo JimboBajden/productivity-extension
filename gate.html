@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusGate</title>
+  <link rel="stylesheet" href="gate.css" />
+</head>
+<body>
+  <main class="gate-shell">
+    <div class="top-bar">
+      <div class="brand">
+        <img src="icons/icon.svg" alt="" width="24" height="24" />
+        <span>FocusGate</span>
+      </div>
+      <div class="work-pill" id="workPill">Work Mode Active</div>
+    </div>
+
+    <section class="gate-card">
+      <div class="domain-chip" id="domainChip">example.com</div>
+      <h1 id="headline">Take a Mindful Pause</h1>
+      <p class="subtitle" id="subtitle">Checking your focus rules…</p>
+
+      <!-- Visual Countdown Ring (used for Cooldown & Initial Delay & Block Timer) -->
+      <div class="ring-wrap" id="ringWrap">
+        <svg class="ring-svg" viewBox="0 0 140 140">
+          <circle class="ring-track" cx="70" cy="70" r="58" />
+          <circle class="ring-progress" id="ringProgress" cx="70" cy="70" r="58" />
+        </svg>
+        <div class="ring-center">
+          <div class="ring-time" id="ringTime">--</div>
+          <div class="ring-label" id="ringLabel">remaining</div>
+        </div>
+      </div>
+
+      <div class="status-note" id="statusNote" hidden></div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="closeTabBtn" type="button">
+          Close Tab &amp; Stay Focused
+        </button>
+        <button class="btn btn-secondary" id="proceedBtn" type="button" hidden disabled>
+          Load Page Once
+        </button>
+      </div>
+
+      <p class="target-url" id="targetUrlText"></p>
+    </section>
+  </main>
+
+  <script src="shared/defaults.js"></script>
+  <script src="gate.js"></script>
+</body>
+</html>

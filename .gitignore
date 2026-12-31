@@ -1,0 +1,8 @@
+# Unsigned upload archive (keep signed focusgate.xpi tracked or in Releases)
+focusgate.zip
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*~
+*.swp

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusGate Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <div class="brand-row">
+        <img src="icons/icon.svg" alt="" width="34" height="34" />
+        <div>
+          <h1>FocusGate Settings</h1>
+          <p class="tagline">Control Work Mode rules, video shields, load delays, cooldowns, and Doomscroll alerts.</p>
+        </div>
+      </div>
+      <div class="work-banner" id="workBanner">Work Mode: OFF</div>
+    </header>
+
+    <div class="toast" id="saveToast" hidden>Settings saved</div>
+
+    <!-- Card 1: Doomscroll Monitor (Always-On Tracker) -->
+    <section class="card">
+      <h2>Doomscroll Monitor &amp; Wake-Up Alerts</h2>
+      <p class="card-desc">
+        Tracks active scrolling time even when Work Mode is off—showing a corner timer pill and hitting you with a wake-up popup when you cross your session limit.
+      </p>
+
+      <div class="toggles" style="border-top: none; padding-top: 0; margin-bottom: 18px;">
+        <label class="toggle-row">
+          <input type="checkbox" id="doomEnabledCheck" checked />
+          <div>
+            <div class="toggle-title">Enable Doomscroll Monitor</div>
+            <div class="toggle-sub">Tracks continuous session time and daily totals on your selected feed/social websites.</div>
+          </div>
+        </label>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="doomCornerBadgeCheck" checked />
+          <div>
+            <div class="toggle-title">Show live timer pill in top corner of tracked sites</div>
+            <div class="toggle-sub">Displays your current session clock + daily total (turns amber near limit and red once over).</div>
+          </div>
+        </label>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="doomLockoutEnabledCheck" checked />
+          <div>
+            <div class="toggle-title">Hard Lockout after ignoring wake-up alerts</div>
+            <div class="toggle-sub">Automatically locks you out of the site once you hit the configured number of alerts in a single session.</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="doomLimitInput">Wake-Up Alert Limit (minutes)</label>
+          <span class="hint">Popup triggers once a continuous session hits this time.</span>
+          <div class="inline-presets">
+            <input type="number" id="doomLimitInput" min="0.2" max="360" step="0.5" value="30" />
+            <div class="mini-chips" id="doomLimitPresets">
+              <button type="button" data-mins="1">1m</button>
+              <button type="button" data-mins="15">15m</button>
+              <button type="button" data-mins="30">30m</button>
+              <button type="button" data-mins="45">45m</button>
+              <button type="button" data-mins="60">60m</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="doomRenagInput">Re-Nag Every (minutes)</label>
+          <span class="hint">If you dismiss the alert and stay on the site, re-shows every X minutes.</span>
+          <input type="number" id="doomRenagInput" min="1" max="120" step="1" value="5" />
+        </div>
+
+        <div class="field">
+          <label for="doomAwayResetInput">Reset Session After Away (minutes)</label>
+          <span class="hint">Leaving the site for at least this long resets the session counter to 00:00.</span>
+          <input type="number" id="doomAwayResetInput" min="1" max="180" step="1" value="10" />
+        </div>
+
+        <div class="field">
+          <label for="doomMaxNagsInput">Lockout After X Alerts</label>
+          <span class="hint">1 = lock out immediately on 1st alert; 3 = 2 warnings, then lock out on 3rd.</span>
+          <input type="number" id="doomMaxNagsInput" min="1" max="20" step="1" value="3" />
+        </div>
+
+        <div class="field">
+          <label for="doomLockoutDurationInput">Lockout Duration (minutes)</label>
+          <span class="hint">How long the site stays completely blocked once locked out.</span>
+          <input type="number" id="doomLockoutDurationInput" min="1" max="720" step="5" value="30" />
+        </div>
+
+        <div class="field">
+          <label for="doomCornerPosSelect">Default Timer Corner</label>
+          <span class="hint">You can also click ⇄ on the badge itself to flip corners anytime.</span>
+          <select id="doomCornerPosSelect">
+            <option value="top-right">Top-Right Corner</option>
+            <option value="top-left">Top-Left Corner</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom: 18px;">
+        <label for="doomMessagesTextarea">Wake-Up / Roast Messages (one per line)</label>
+        <span class="hint">Supports placeholders: <code>{domain}</code>, <code>{session}</code>, and <code>{today}</code>.</span>
+        <textarea id="doomMessagesTextarea" rows="5"></textarea>
+      </div>
+
+      <div class="field" style="margin-bottom: 16px;">
+        <label>Tracked Doomscroll Websites</label>
+        <div class="inline-add-domain">
+          <input type="text" id="newDoomDomainInput" placeholder="Add domain (e.g. instagram.com, youtube.com)" />
+          <button type="button" class="btn btn-subtle" id="addDoomDomainBtn">+ Add</button>
+        </div>
+        <div class="domain-tags" id="doomDomainTags"></div>
+      </div>
+
+      <div class="doom-today-summary" id="doomTodaySummary"></div>
+
+      <div class="card-footer split-footer">
+        <button type="button" class="btn btn-subtle" id="previewDoomBtn">Preview Wake-Up Popup on Open Tab</button>
+        <button type="button" class="btn btn-primary" id="saveDoomBtn">Save Doomscroll Settings</button>
+      </div>
+    </section>
+
+    <!-- Card 2: Time Between Loading & Friction -->
+    <section class="card">
+      <h2>Work Mode Loading Delays &amp; Cooldowns</h2>
+      <p class="card-desc">
+        Configure how long you pause before opening delayed sites/videos, and how much time must pass between consecutive loads.
+      </p>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="initialDelayInput">Initial Wait Before Loading (seconds)</label>
+          <span class="hint">Active-tab countdown shown before a delayed page or single video unlocks.</span>
+          <input type="number" id="initialDelayInput" min="0" max="600" step="1" value="15" />
+        </div>
+
+        <div class="field">
+          <label for="cooldownInput">Cooldown Between Loads / Videos (seconds)</label>
+          <span class="hint">Time required after loading 1 page or 1 video before the next one can load (e.g. 300s = 5 min).</span>
+          <div class="inline-presets">
+            <input type="number" id="cooldownInput" min="0" max="7200" step="5" value="300" />
+            <div class="mini-chips" id="cooldownPresets">
+              <button type="button" data-sec="60">1m</button>
+              <button type="button" data-sec="180">3m</button>
+              <button type="button" data-sec="300">5m</button>
+              <button type="button" data-sec="600">10m</button>
+              <button type="button" data-sec="900">15m</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="frictionWaitInput">Early-Stop Friction Wait (seconds)</label>
+          <span class="hint">Wait time (plus typing a phrase) required to stop a Work Mode timer early.</span>
+          <input type="number" id="frictionWaitInput" min="0" max="300" step="1" value="15" />
+        </div>
+      </div>
+
+      <div class="toggles">
+        <label class="toggle-row">
+          <input type="checkbox" id="allowVideoUnlockCheck" checked />
+          <div>
+            <div class="toggle-title">Allow delayed "Unlock 1 Video" button on video placeholders</div>
+            <div class="toggle-sub">Lets you unlock individual work-related videos after waiting, then enforces the cooldown before the next video.</div>
+          </div>
+        </label>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="blockVideosEverywhereCheck" />
+          <div>
+            <div class="toggle-title">Block videos on ALL websites during Work Mode</div>
+            <div class="toggle-sub">Automatically replaces video players across every site unless that domain is set to "Allow".</div>
+          </div>
+        </label>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="alwaysEnforceDelaysCheck" />
+          <div>
+            <div class="toggle-title">Keep "Delayed Load + Cooldown" active even when Work Mode is off</div>
+            <div class="toggle-sub">Maintains mindful wait &amp; cooldown friction all day on sites set to Delayed mode.</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="card-footer">
+        <button type="button" class="btn btn-primary" id="saveTimingBtn">Save Timing &amp; Behavior</button>
+      </div>
+    </section>
+
+    <!-- Card 3: Per-Site Work Mode Rules -->
+    <section class="card">
+      <h2>Work Mode Website Rules</h2>
+      <p class="card-desc">
+        Choose how each website behaves in Work Mode. Leave custom Wait/Cooldown blank to use your global defaults above.
+      </p>
+
+      <form class="add-rule-form" id="addRuleForm">
+        <input
+          type="text"
+          id="newDomainInput"
+          placeholder="Domain (e.g. youtube.com, instagram.com)"
+          required
+        />
+        <select id="newModeSelect">
+          <option value="videos">Video-Only Block</option>
+          <option value="delay">Delayed Load + Cooldown</option>
+          <option value="block">Full Site Block</option>
+          <option value="allow">Always Allow</option>
+        </select>
+        <button type="submit" class="btn btn-primary">+ Add Site</button>
+      </form>
+
+      <div class="table-wrap">
+        <table class="rules-table">
+          <thead>
+            <tr>
+              <th>Domain</th>
+              <th>Mode</th>
+              <th>Custom Wait (s)</th>
+              <th>Custom Cooldown (s)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="rulesTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Friction Modal for relaxing settings during active Work Mode -->
+  <div class="modal-backdrop" id="frictionModal" hidden>
+    <div class="modal-card">
+      <h3>Work Mode Is Active</h3>
+      <p>
+        To relax restrictions while Work Mode is running, wait
+        <strong id="modalSecsLeft">15s</strong> and type the phrase below:
+      </p>
+      <div class="phrase-box" id="modalPhraseTarget"></div>
+      <input
+        type="text"
+        id="modalPhraseInput"
+        placeholder="Type phrase to confirm…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <div class="modal-actions">
+        <button type="button" class="btn btn-subtle" id="modalCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="modalConfirmBtn" disabled>Wait 15s…</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared/defaults.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
